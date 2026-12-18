@@ -1,0 +1,137 @@
+// Dark mode: <html data-theme="dark"> (head.html sets it before first paint).
+// Overrides only colors; layout stays in main.scss.
+
+$d-bg:        #14171c;
+$d-card:      #1c2027;
+$d-card-alt:  #181c22;
+$d-border:    #2a3039;
+$d-text:      #a7afba;
+$d-strong:    #e4e8ee;
+$d-muted:     #7b8491;
+$d-faint:     #4b535e;
+
+html[data-theme="dark"] {
+	color-scheme: dark;
+
+	body { color: $d-text; background: $d-bg; }
+	a { color: $d-text; }
+
+	.user-profile {
+		.compact-header .my-info .my-name { color: $d-strong; }
+		.mainmenu a { border-color: $d-border; background: $d-card;
+			&:hover, &.active { background: $d-card-alt; }
+		}
+		.socials li a { background: #2c333d; }
+		.burger label > span,
+		.burger label > span:before,
+		.burger label > span:after { background: $d-strong; }
+		.burger .trigger:checked ~ label > span { background: transparent; }
+	}
+
+	.the-content {
+		& > h1 { color: $d-muted; }
+		.search { border-color: $d-border; background: $d-card; box-shadow: 0 2px 3px rgba($black,.3), inset 6px 0 0 $d-border;
+			input { color: $d-strong; }
+			& > div .show-results-count { background: $d-card; color: $d-muted; box-shadow: 6px 0 0 0 $d-border; }
+			.results-container { box-shadow: inset 0 0 0 1px $d-border, 0 7px 10px rgba($black,.3);
+				li a { background: $d-card-alt; box-shadow: 0 -1px 0 $d-border;
+					&:hover { background: $d-card; }
+				}
+			}
+		}
+
+		.post, .comments { border-color: $d-border; background: $d-card; box-shadow: 0 2px 3px rgba($black,.3); }
+
+		.post {
+			.post-header {
+				ul li { color: $d-muted;
+					&:before { background: $d-faint; }
+					&.cats a { color: $d-muted; }
+				}
+				h1, h2, h1 a, h2 a { color: $d-strong; }
+				h1 a:hover, h2 a:hover { color: $primary-color; }
+			}
+
+			.post-content {
+				em, strong, h1, h2, h3, h4, h5, h6 { color: $d-strong; }
+				blockquote { border-left-color: $d-faint; }
+				.heading-marker { color: $d-faint; }
+				ul li > code, dl dd > code, p > code { background: $d-card-alt; border-color: $d-border; color: $d-strong; }
+				figcaption { color: $d-muted; }
+
+				.highlight { background: #11141a; border-color: $d-border; color: #d4d9e0;
+					.c, .cm, .c1, .cs { color: #7f8a99; }
+					.cp, .gh, .bp { color: #8b95a3; }
+					.kt, .nc { color: #8fb4ff; }
+					.m, .mf, .mh, .mi, .mo, .il { color: #5fd4d4; }
+					.s, .sb, .sc, .sd, .s2, .se, .sh, .si, .sx, .s1 { color: #ff8a8a; }
+					.na, .no, .nv, .vc, .vg, .vi { color: #57c7b8; }
+					.nb { color: #6cb6ff; }
+					.ne, .nf { color: #ff9a8a; }
+					.nt { color: #9fb2ff; }
+					.nn, .gp { color: #a7afba; }
+					.ss, .ni { color: #d79cff; }
+					.gd, .gd .x, .gi, .gi .x { color: $black; }
+				}
+				.highlighter-rouge .highlight { background: #11141a; }
+			}
+
+			.post-footer { border-top-color: $d-border; background: $d-card-alt; box-shadow: inset 0 10px 10px -9px rgba($black,.4);
+				div { color: $d-muted;
+					&.share { border-right-color: $d-border;
+						&:hover, &.active { background-color: $d-card; }
+						.social-networks { box-shadow: 0 0 0 1px $d-border, 0 3px 4px rgba($black,.3);
+							li { background: $d-card; box-shadow: inset 1px 0 0 $d-border; }
+						}
+					}
+					&.tags ul li a { color: $d-text; background: #262c35;
+						&:hover { background: #2f3641; }
+					}
+				}
+			}
+		}
+
+		.pagination {
+			.previous, .next { border-color: $d-border; background: $d-card; color: $d-text; box-shadow: 0 2px 3px rgba($black,.3);
+				&:hover { background: $primary-color; color: $white; }
+			}
+			.page_number { color: $d-muted; }
+		}
+	}
+
+	.backtotop { background-color: #fff !important; }
+}
+
+@include media-query($on-tablet) {
+	html[data-theme="dark"] {
+		.user-profile { background: $d-card; box-shadow: 0 0 30px rgba($black, .5);
+			.compact-header { background: $d-card; box-shadow: 0 2px 10px rgba($black, .4), 0 -5px 0 $primary-color; }
+		}
+		.the-content .post .post-footer div.tags { border-top-color: $d-border; }
+	}
+}
+
+// Theme / snow toggles (bottom-left, fixed)
+.site-toggles { position: fixed; left: 20px; bottom: 20px; z-index: 10001; @include flexbox(); gap: 8px;
+	button { @include flexbox(); @include align-items(); @include justify-content(); width: 40px; height: 40px; padding: 0; border: 1px solid $grey-color-lightest; border-radius: 50%; background: $white; color: $grey-color-dark; box-shadow: 0 2px 6px rgba($black,.1); cursor: pointer; font-size: 18px; line-height: 1; @include transition(background .15s ease, color .15s ease);
+		&:hover { color: $primary-color; }
+		&:focus-visible { outline: 2px solid $primary-color; outline-offset: 2px; }
+		&[hidden] { display: none; }
+		&[aria-pressed="false"] { opacity: .55; }
+		svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+	}
+	.icon-sun { display: none; }
+}
+html[data-theme="dark"] .site-toggles {
+	button { background: $d-card; border-color: $d-border; color: $d-strong; box-shadow: 0 2px 6px rgba($black,.4); }
+	.icon-sun { display: block; }
+	.icon-moon { display: none; }
+}
+
+#snow-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10000; }
+
+@include media-query($on-tablet) {
+	.site-toggles { left: 10px; bottom: 10px;
+		button { width: 34px; height: 34px; }
+	}
+}
