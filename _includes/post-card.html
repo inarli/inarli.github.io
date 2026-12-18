@@ -1,0 +1,20 @@
+{%- assign post = include.post -%}
+{%- assign post_link = post.url | prepend: site.baseurl | prepend: site.url -%}
+<article class="post" role="article" itemscope itemtype="http://schema.org/BlogPosting">
+    <header class="post-header">
+        {% include post-meta.html post=post %}
+        <h2 itemprop="name headline"><a href="{{ post_link }}">{{ post.title }}</a></h2>
+    </header>
+
+    <div class="post-content">
+        {{ post.excerpt }}
+
+        {% if post.excerpt != post.content %}
+            <p><a href="{{ post_link }}" role="button">{{ t.read_more }}</a></p>
+        {% endif %}
+    </div>
+
+    <footer class="post-footer">
+        {% include post-footer.html post=post %}
+    </footer>
+</article>

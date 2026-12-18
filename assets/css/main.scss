@@ -90,6 +90,11 @@
 					}
 				}
 			}
+			.translation-note { margin: -8px 0 20px; font-size: 14px;
+				a { color: $primary-color; border-bottom: 1px solid transparent; @include transition(border .1s ease);
+					&:hover { border-bottom-color: $primary-color; }
+				}
+			}
 			h1, h2 { font-size: 30px; font-weight: 900; margin: 0 0 20px; color: $grey-color-dark;
 				a { color: $grey-color-dark; @include transition(color .1s ease);
 					&:hover { color: $primary-color; }

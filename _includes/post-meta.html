@@ -1,0 +1,10 @@
+<ul>
+    <li><time datetime="{{ include.post.date | date_to_xmlschema }}" itemprop="datePublished">{% include date.html date=include.post.date %}</time></li>
+    {% if site.show_categories == 1 and include.post.categories.size > 0 %}
+    <li class="cats">
+        {% for category in include.post.categories %}
+            <a href="{{ lp }}/{{ site.category_dir }}/{{ category | slugify }}/">{{ category }}</a>
+        {% endfor %}
+    </li>
+    {% endif %}
+</ul>

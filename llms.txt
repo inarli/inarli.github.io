@@ -11,7 +11,16 @@ Task Roulette is an iOS productivity app that removes decision paralysis. Users 
 - [Privacy Policy](https://www.inarli.com/task-roulette-privacy/): What data the app collects
 - [Terms and Conditions](https://www.inarli.com/task-roulette-terms-and-conditions/): Usage terms
 
+## Blog
+
+The blog is in English by default; every post also has a Turkish version under /tr/.
+
+- [Scheduling Tasks with RabbitMQ](https://www.inarli.com/rabbitmq/scheduling-tasks-with-rabbitmq.html): Delayed messages with the RabbitMQ Delayed Message plugin and a PHP example ([Turkish](https://www.inarli.com/rabbit-mq/rabbitmq-ile-gorevleri-zamanlayin.html))
+- [Apps That Make My Daily Life Easier](https://www.inarli.com/apps/apps-that-make-my-daily-life-easier.html): Four macOS apps for developers ([Turkish](https://www.inarli.com/uygulamalar/gunluk-hayati-kolaylastiran-uygulamalarim.html))
+
 ## Site
 
-- [Home](https://www.inarli.com/): Blog posts and profile
+- [Home](https://www.inarli.com/): Blog posts and profile (English)
+- [Ana sayfa](https://www.inarli.com/tr/): Blog posts and profile (Turkish)
+- [RSS](https://www.inarli.com/feed.xml) / [Turkish RSS](https://www.inarli.com/tr/feed.xml)
 - Developer: İlkay Narlı — Twitter/X: @inarli, GitHub: inarli

@@ -1,11 +1,17 @@
 source "https://rubygems.org"
-ruby RUBY_VERSION
 
-# GitHub Pages gem manages all Jekyll dependencies and keeps them secure.
-# To upgrade, run `bundle update github-pages`.
-gem "github-pages", group: :jekyll_plugins
+# The site is built by GitHub Actions (.github/workflows/pages.yml), not by
+# the legacy GitHub Pages builder, so the custom plugins in _plugins/ run.
+gem "jekyll", "~> 3.10"
+gem "kramdown-parser-gfm", "~> 1.1"
+gem "webrick", "~> 1.9"
 
-# If you have any plugins, put them here!
+# Standard libraries that newer Rubies no longer ship by default.
+gem "base64"
+gem "bigdecimal"
+gem "csv"
+gem "logger"
+
 group :jekyll_plugins do
-  gem "jekyll-paginate", "~> 1.1.0"
+  gem "jekyll-sitemap", "~> 1.4"
 end

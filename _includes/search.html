@@ -1,10 +1,9 @@
 <div class="search" role="search">
     <div>
-        <div class="show-results-count">0 Sonuç</div>
+        <div class="show-results-count">0 {{ t.results }}</div>
         <div class="search-holder">
-            <input type="text" id="search-input" placeholder="ara" />
+            <input type="text" id="search-input" placeholder="{{ t.search }}" aria-label="{{ t.search }}" data-results-label="{{ t.results }}" />
         </div>
     </div>
     <ul id="results-container" class="results-container"></ul>
 </div>
-

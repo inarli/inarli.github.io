@@ -2,4 +2,7 @@
 layout: default
 ---
 
-<div class="not-found post">Burada pek bir şey yok.</div>
+<div class="not-found post">
+    <p>{{ site.data.i18n.en.not_found }} <a href="{{ site.data.i18n.en.home | prepend: site.baseurl }}">Home</a></p>
+    <p lang="tr">{{ site.data.i18n.tr.not_found }} <a href="{{ site.data.i18n.tr.home | prepend: site.baseurl }}">Ana sayfa</a></p>
+</div>

@@ -1,44 +1,23 @@
 ---
 layout: default
 ---
-
+{% include lang-vars.html %}
 <article class="post single" role="article" itemscope itemtype="http://schema.org/BlogPosting">
+    <meta itemprop="inLanguage" content="{{ lang }}">
     <header class="post-header">
-        <ul>
-            <li><time datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">{{ page.date | date: "%-d %b, %Y" }}</time></li>
-            {% if site.show_categories == 1 and page.category %}
-                {% if page.category %}
-                <li class="cats">
-                    {% for category in page.category %}
-                        <a href="{{site.baseurl}}/{{site.category_dir}}/{{category}}/">{{ category }}</a>
-                    {% endfor %}
-                </li>
-                {% endif %}
-            {% endif %}
-        </ul>
-        <h2 itemprop="name headline">{{ page.title }}</h2>
+        {% include post-meta.html post=page %}
+        <h1 itemprop="name headline">{{ page.title }}</h1>
+        {% if page.translations[other] %}
+        <p class="translation-note"><a href="{{ page.translations[other] | prepend: site.baseurl | prepend: site.url }}" hreflang="{{ other }}" lang="{{ other }}">{{ ot.read_in }} &rarr;</a></p>
+        {% endif %}
     </header>
 
-    <div class="post-content">
-        {{ page.content }}
+    <div class="post-content" itemprop="articleBody">
+        {{ content }}
     </div>
 
     <footer class="post-footer">
-        <div class="share">Share
-            <ul class="social-networks">
-                <li class="share-facebook"><a href="https://www.facebook.com/sharer.php?s=100&p[title]={{page.title | strip_html }}&p[summary]={{page.content | strip_html | truncate: 140 }}&p[url]={{ page.url | prepend: site.baseurl | prepend: site.url }}" class="s_facebook" target="_blank" onclick="window.open(this.href, '','width=700,height=300');return false;"><svg title="" width="16" height="16"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="{{ site.baseurl | prepend: site.url }}/assets/svg/social-icons.svg#facebook-icon"></use></svg></a></li>
-                <li class="share-twitter"><a href="http://twitter.com/share?url={{page.url | prepend: site.baseurl | prepend: site.url | escape}}&text={{ page.content | strip_html | truncate: 140 }}&hashtags={% for tag in page.tags %}{{ tag }},{% endfor %}" rel="noreferrer" target="_blank" onclick="window.open(this.href, '','width=700,height=300');return false;"><svg title="" width="16" height="16"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="{{ site.baseurl | prepend: site.url }}/assets/svg/social-icons.svg#twitter-icon"></use></svg></a></li>
-            </ul>
-        </div>
-        {% if site.show_tags == 1 and page.tags %}
-        <div class="tags">
-            <ul>
-                {% for tag in page.tags %}
-                <li><a href="{{ site.baseurl | prepend: site.url }}/tag/{{ tag }}">{{ tag }}</a></li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
+        {% include post-footer.html post=page %}
     </footer>
 </article>
 
@@ -48,7 +27,9 @@ layout: default
     <script>
         var disqus_config = function () {
             this.page.url = '{{ page.url | prepend: site.baseurl | prepend: site.url }}';
-            this.page.identifier = '{{ page.date | date: "%-m/%-d/%Y" }}';
+            {%- comment -%} Turkish posts keep their original thread ids. {%- endcomment %}
+            this.page.identifier = '{{ page.date | date: "%-m/%-d/%Y" }}{% if lang != "tr" %}/{{ lang }}{% endif %}';
+            this.language = '{{ lang }}';
         };
         (function() {
             var d = document, s = d.createElement('script');

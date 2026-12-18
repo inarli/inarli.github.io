@@ -1,0 +1,54 @@
+# Interface strings per language. English is the default (site root),
+# Turkish lives under /tr/.
+en:
+  name: English
+  locale: en_US
+  home: /
+  feed: /feed.xml
+  description: "I've been developing software since 2007."
+  my_app: "Task Roulette &mdash; my iOS app"
+  menu: Menu
+  search: search
+  results: Results
+  read_more: Read more
+  share: Share
+  previous: "&larr; Previous"
+  next: "Next &rarr;"
+  page: Page
+  page_of: "Page %1 of %2"
+  category_title: "Category: "
+  tag_title: "Posts tagged: "
+  not_found: "There's not much here."
+  theme_toggle: Toggle dark mode
+  snow_toggle: Toggle snow
+  # Shown on the other language's pages, so it is written in this language.
+  switch_label: English
+  switch_short: EN
+  read_in: "Read this post in English"
+  months: [Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec]
+
+tr:
+  name: Türkçe
+  locale: tr_TR
+  home: /tr/
+  feed: /tr/feed.xml
+  description: "2007'den beri yazılım geliştiriyorum."
+  my_app: "Task Roulette &mdash; iOS uygulamam"
+  menu: Menü
+  search: ara
+  results: Sonuç
+  read_more: Devamını oku
+  share: Paylaş
+  previous: "&larr; Önceki"
+  next: "Sonraki &rarr;"
+  page: Sayfa
+  page_of: "Sayfa %1 / %2"
+  category_title: "Kategori: "
+  tag_title: "Etiket: "
+  not_found: "Burada pek bir şey yok."
+  theme_toggle: Karanlık modu aç/kapat
+  snow_toggle: Kar yağışını aç/kapat
+  switch_label: Türkçe
+  switch_short: TR
+  read_in: "Bu yazıyı Türkçe okuyun"
+  months: [Oca, Şub, Mar, Nis, May, Haz, Tem, Ağu, Eyl, Eki, Kas, Ara]

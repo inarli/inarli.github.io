@@ -113,17 +113,18 @@ html[data-theme="dark"] {
 
 // Theme / snow toggles (bottom-left, fixed)
 .site-toggles { position: fixed; left: 20px; bottom: 20px; z-index: 10001; @include flexbox(); gap: 8px;
-	button { @include flexbox(); @include align-items(); @include justify-content(); width: 40px; height: 40px; padding: 0; border: 1px solid $grey-color-lightest; border-radius: 50%; background: $white; color: $grey-color-dark; box-shadow: 0 2px 6px rgba($black,.1); cursor: pointer; font-size: 18px; line-height: 1; @include transition(background .15s ease, color .15s ease);
+	button, .lang-switch { @include flexbox(); @include align-items(); @include justify-content(); width: 40px; height: 40px; padding: 0; border: 1px solid $grey-color-lightest; border-radius: 50%; background: $white; color: $grey-color-dark; box-shadow: 0 2px 6px rgba($black,.1); cursor: pointer; font-size: 18px; line-height: 1; @include transition(background .15s ease, color .15s ease);
 		&:hover { color: $primary-color; }
 		&:focus-visible { outline: 2px solid $primary-color; outline-offset: 2px; }
 		&[hidden] { display: none; }
 		&[aria-pressed="false"] { opacity: .55; }
+		&.lang-switch { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-decoration: none; }
 		svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 	}
 	.icon-sun { display: none; }
 }
 html[data-theme="dark"] .site-toggles {
-	button { background: $d-card; border-color: $d-border; color: $d-strong; box-shadow: 0 2px 6px rgba($black,.4); }
+	button, .lang-switch { background: $d-card; border-color: $d-border; color: $d-strong; box-shadow: 0 2px 6px rgba($black,.4); }
 	.icon-sun { display: block; }
 	.icon-moon { display: none; }
 }
@@ -132,6 +133,6 @@ html[data-theme="dark"] .site-toggles {
 
 @include media-query($on-tablet) {
 	.site-toggles { left: 10px; bottom: 10px;
-		button { width: 34px; height: 34px; }
+		button, .lang-switch { width: 34px; height: 34px; }
 	}
 }

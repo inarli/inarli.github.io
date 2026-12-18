@@ -1,0 +1,11 @@
+{%- comment -%}
+  Sets: lang, t (strings), lp (URL prefix: "" or "/tr"), other, ot (other
+  language's strings) and switch_url (this page in the other language, or
+  that language's home page).
+{%- endcomment -%}
+{%- assign lang = page.lang | default: site.default_lang -%}
+{%- assign t = site.data.i18n[lang] -%}
+{%- if lang == site.default_lang -%}{%- assign lp = "" -%}{%- else -%}{%- assign lp = "/" | append: lang -%}{%- endif -%}
+{%- for l in site.languages -%}{%- if l != lang -%}{%- assign other = l -%}{%- endif -%}{%- endfor -%}
+{%- assign ot = site.data.i18n[other] -%}
+{%- assign switch_url = page.translations[other] | default: ot.home -%}

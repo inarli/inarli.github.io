@@ -23,6 +23,7 @@ var index = lunr(function () {
 
 var store = [{% for post in site.posts %}{
     "title": {{post.title | jsonify}},
+    "lang": {{ post.lang | default: site.default_lang | jsonify }},
     "link": {{ post.url | jsonify }},
     "image": {{ post.image | jsonify }},
     "date": {{ post.date | date: '%B %-d, %Y' | jsonify }},
@@ -36,9 +37,11 @@ $(document).ready(function() {
         if (!resultdiv.is(':visible'))
             resultdiv.show();
         var query = $(this).val();
-        var result = index.search(query);
+        // Only show posts in the language of the current page.
+        var lang = document.documentElement.lang;
+        var result = index.search(query).filter(function (r) { return store[r.ref].lang === lang; });
         resultdiv.empty();
-        $('.show-results-count').text(result.length + ' Results');
+        $('.show-results-count').text(result.length + ' ' + ($('#search-input').data('results-label') || 'Results'));
         for (var item in result) {
             var ref = result[item].ref;
             var searchitem = '<li><a href="'+ hostname + store[ref].link+'">'+store[ref].title+'</a></li>';

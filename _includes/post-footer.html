@@ -1,0 +1,16 @@
+{%- assign share_url = include.post.url | prepend: site.baseurl | prepend: site.url -%}
+<div class="share">{{ t.share }}
+    <ul class="social-networks">
+        <li class="share-facebook"><a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" rel="noopener" target="_blank" onclick="window.open(this.href, '','width=700,height=300');return false;"><svg title="" width="16" height="16"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="{{ site.baseurl | prepend: site.url }}/assets/svg/social-icons.svg#facebook-icon"></use></svg></a></li>
+        <li class="share-twitter"><a href="https://twitter.com/intent/tweet?url={{ share_url | url_encode }}&amp;text={{ include.post.title | url_encode }}{% if site.twitter_handler %}&amp;via={{ site.twitter_handler }}{% endif %}" rel="noopener noreferrer" target="_blank" onclick="window.open(this.href, '','width=700,height=300');return false;"><svg title="" width="16" height="16"><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="{{ site.baseurl | prepend: site.url }}/assets/svg/social-icons.svg#twitter-icon"></use></svg></a></li>
+    </ul>
+</div>
+{% if site.show_tags == 1 and include.post.tags.size > 0 %}
+<div class="tags">
+    <ul>
+        {% for tag in include.post.tags %}
+        <li><a href="{{ lp }}/{{ site.tag_dir }}/{{ tag | slugify }}/">{{ tag }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}

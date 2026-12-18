@@ -11,35 +11,82 @@
             document.documentElement.setAttribute('data-theme', t);
         })();
     </script>
+    {%- capture page_title -%}
+        {%- if page.title -%}{{ page.title }} | {% endif -%}
+        {{- site.name -}}{%- if site.job_title %} — {{ site.job_title }}{%- endif -%}
+    {%- endcapture -%}
+    {%- if page.description -%}
+        {%- assign desc = page.description -%}
+    {%- elsif page.excerpt -%}
+        {%- assign desc = page.excerpt -%}
+    {%- else -%}
+        {%- assign desc = t.description -%}
+    {%- endif -%}
+    {%- assign desc = desc | strip_html | strip_newlines | strip | truncate: 160 | escape -%}
+    {%- assign canonical = page.url | replace: 'index.html', '' | prepend: site.baseurl | prepend: site.url -%}
+    {%- assign image = page.image | default: site.avatar -%}
+    {%- unless image contains '://' -%}{%- assign image = image | prepend: site.baseurl | prepend: site.url -%}{%- endunless %}
 
-    <title>{% if page.title %}{{ page.title | escape }} |{% endif %} {{ site.name | escape }} {% if site.job_title %}&mdash; {{site.job_title | escape }} {% endif %}</title>
-    <meta property="og:title" content="{% if page.title %}{{ page.title | escape }} |{% endif %} {{ site.name | escape }} {% if site.job_title %}&mdash; {{site.job_title | escape }} {% endif %}" />
-    <meta name="twitter:title" content="{% if page.title %}{{ page.title | escape }} |{% endif %} {{ site.name | escape }} {% if site.job_title %}&mdash; {{site.job_title | escape }} {% endif %}" />
+    <title>{{ page_title | escape }}</title>
+    <meta name="description" content="{{ desc }}">
+    <meta name="author" content="{{ site.name }}">
+    {%- if page.robots %}
+    <meta name="robots" content="{{ page.robots }}">
+    {%- endif %}
 
-    <meta name="description" content="{% if page.description %}{{ page.description | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}">
-    <meta name="description" property="og:description" content="{% if page.description %}{{ page.description | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}" />
-    <meta name="twitter:description" content="{% if page.description %}{{ page.description | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}" />
+    {%- unless page.robots contains 'noindex' and page.robots != 'noindex, follow' %}
+    <link rel="canonical" href="{{ canonical }}">
+    {%- endunless %}
+    {%- if page.translations.size > 1 -%}
+    {%- for alt in page.translations %}
+    <link rel="alternate" hreflang="{{ alt[0] }}" href="{{ alt[1] | replace: 'index.html', '' | prepend: site.baseurl | prepend: site.url }}">
+    {%- endfor -%}
+    {%- if page.translations[site.default_lang] %}
+    <link rel="alternate" hreflang="x-default" href="{{ page.translations[site.default_lang] | replace: 'index.html', '' | prepend: site.baseurl | prepend: site.url }}">
+    {%- endif -%}
+    {%- endif -%}
+    {%- if paginator.previous_page %}
+    <link rel="prev" href="{{ paginator.previous_page_path | prepend: site.baseurl | prepend: site.url }}">
+    {%- endif -%}
+    {%- if paginator.next_page %}
+    <link rel="next" href="{{ paginator.next_page_path | prepend: site.baseurl | prepend: site.url }}">
+    {%- endif %}
 
-    <meta name="twitter:card" content="summary_large_image" />
-    {% if site.twitter_handler %}
-    <meta name="twitter:site" content="@{{site.twitter_handler}}" />
-    {% endif %}
-    <meta property="og:url" content="{{page.url | prepend: site.baseurl | prepend: site.url}}" />
+    <meta property="og:site_name" content="{{ site.name }}">
+    <meta property="og:title" content="{{ page_title | escape }}">
+    <meta property="og:description" content="{{ desc }}">
+    <meta property="og:url" content="{{ canonical }}">
+    <meta property="og:image" content="{{ image }}">
+    <meta property="og:locale" content="{{ t.locale }}">
+    {%- if page.translations[other] %}
+    <meta property="og:locale:alternate" content="{{ ot.locale }}">
+    {%- endif %}
+    {%- if page.layout == 'post' %}
+    <meta property="og:type" content="article">
+    <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+    {%- for tag in page.tags %}
+    <meta property="article:tag" content="{{ tag }}">
+    {%- endfor -%}
+    {%- else %}
+    <meta property="og:type" content="website">
+    {%- endif %}
 
-    <meta property="og:image" content="" />
-    <meta name="twitter:image" content="" />
+    <meta name="twitter:card" content="summary_large_image">
+    {%- if site.twitter_handler %}
+    <meta name="twitter:site" content="@{{ site.twitter_handler }}">
+    <meta name="twitter:creator" content="@{{ site.twitter_handler }}">
+    {%- endif %}
+    <meta name="twitter:title" content="{{ page_title | escape }}">
+    <meta name="twitter:description" content="{{ desc }}">
+    <meta name="twitter:image" content="{{ image }}">
 
-    <meta name="author" content="{{site.name}}" />
-
-    <meta name="copyright" content="Copyright by {{site.name}}. All Rights Reserved." />
+    <meta name="copyright" content="Copyright by {{ site.name }}. All Rights Reserved.">
 
     {% include fonts.html %}
-    {% if {{site.favicon != blank}} %}
+    {% if site.favicon != blank %}
     <link href="{{ site.favicon }}" rel="shortcut icon" type="image/x-icon" />
     {% endif %}
-    <link rel="stylesheet" href="{{ "/assets/css/main.css" | prepend: site.baseurl | prepend: site.url}}">
+    <link rel="stylesheet" href="{{ "/assets/css/main.css" | prepend: site.baseurl | prepend: site.url }}">
 
-    <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
-
-    <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ "/feed.xml" | prepend: site.baseurl | prepend: site.url }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ site.name }} ({{ t.name }})" href="{{ t.feed | prepend: site.baseurl | prepend: site.url }}">
 </head>

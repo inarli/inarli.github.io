@@ -2,6 +2,11 @@
 layout: post
 date: 2020-02-17 10:03
 title:  "RabbitMQ ile Görevleri Zamanlayın"
+lang: tr
+ref: rabbitmq-delayed-messages
+permalink: /rabbit-mq/rabbitmq-ile-gorevleri-zamanlayin.html
+description: "RabbitMQ Delayed Message eklentisiyle mesajları sırayla değil, istediğiniz zamanda işletin: kurulum, x-delayed-message exchange ayarı ve PHP örneği."
+image: https://cdn-images-1.medium.com/max/4512/1*kXLNlwyvPbQJDDrlVbSPLw.jpeg
 mood: happy
 category: 
 - Rabbit-MQ

@@ -2,7 +2,7 @@
 name: İlkay Narlı
 job_title: Senior Software Developer
 email: ilkaynarli@gmail.com
-description: I have been software developing since 2007
+description: "I've been developing software since 2007."
 avatar: /assets/img/profil_new.jpeg
 favicon: /favicon.ico
 twitter_handler: inarli
@@ -46,6 +46,12 @@ show_comments: 1
 show_menu: 0
 fixed_sidebar: 0
 
+# Languages: English is the default (site root), Turkish lives under /tr/.
+# Strings are in _data/i18n.yml; _plugins/i18n.rb paginates per language,
+# builds category/tag pages and links translations that share a `ref`.
+languages: ["en", "tr"]
+default_lang: en
+
 # Defaults
 defaults:
   -
@@ -53,7 +59,15 @@ defaults:
       path: ""
       type: "posts"
     values:
+      layout: post
+      lang: en
       comments: "true"
+  -
+    scope:
+      path: ""
+      type: "pages"
+    values:
+      lang: en
 
 # Serving
 url: "https://www.inarli.com"
@@ -65,10 +79,10 @@ include: ["_pages"]
 # Outputting
 permalink: /:categories/:title.html
 category_dir: categories
+tag_dir: tag
 
-# Pagination
-paginate: 10
-paginate_path: "/page:num/"
+# Pagination (per language, see _plugins/i18n.rb)
+per_page: 10
 
 # Conversion
 markdown: kramdown

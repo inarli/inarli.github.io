@@ -1,0 +1,18 @@
+{% include lang-vars.html %}
+{% for post in paginator.posts %}
+    {% include post-card.html post=post %}
+{% endfor %}
+
+{% if paginator.total_pages > 1 %}
+<nav class="pagination{% if paginator.next_page == 2 %} next{% endif %}" role="navigation" aria-label="pagination">
+    {% if paginator.previous_page %}
+        <a href="{{ paginator.previous_page_path | prepend: site.baseurl }}" class="previous" rel="prev">{{ t.previous }}</a>
+    {% endif %}
+
+    <span class="page_number">{{ t.page_of | replace: "%1", paginator.page | replace: "%2", paginator.total_pages }}</span>
+
+    {% if paginator.next_page %}
+        <a href="{{ paginator.next_page_path | prepend: site.baseurl }}" class="next" rel="next">{{ t.next }}</a>
+    {% endif %}
+</nav>
+{% endif %}

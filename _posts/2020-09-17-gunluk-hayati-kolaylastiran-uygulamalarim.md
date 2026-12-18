@@ -2,6 +2,11 @@
 layout: post
 date: 2020-09-17 19:24
 title:  "Günlük Hayatı Kolaylaştıran Uygulamalarım"
+lang: tr
+ref: daily-life-apps
+permalink: /uygulamalar/gunluk-hayati-kolaylastiran-uygulamalarim.html
+description: "Bir geliştirici olarak macOS'ta her gün kullandığım dört uygulama: Intelligent Translator, Pasta, TripMode ve Mockoon."
+image: /assets/img/eugen-str-CrhsIRY3JWY-unsplash-mid.jpg
 mood: happy
 category: 
 - Uygulamalar

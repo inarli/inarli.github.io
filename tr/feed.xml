@@ -1,0 +1,6 @@
+---
+layout: null
+sitemap: false
+permalink: /tr/feed.xml
+---
+{% include rss.xml lang="tr" %}
