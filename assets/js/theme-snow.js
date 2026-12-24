@@ -2,7 +2,9 @@
  * Tema (açık/karanlık) düğmesi + kış kar efekti.
  *
  * Kar, tek bir sabit <canvas> üzerinde çizilir; karlar seçili kutuların
- * (arama, yazılar, yorumlar, sayfalama) üst kenarına düşüp birikir.
+ * (arama, yazılar, yorumlar, sayfalama) üst kenarına ve ekranın altına
+ * düşüp birikir. Zemin tutunca kardan adamlar büyür. Yığınlar üst sınıra
+ * ulaşınca durur; hiçbir şey erimez.
  * Kaynak dostu olsun diye:
  *  - kar tanesi sayısı ekran alanına göre sınırlı (en çok 110),
  *  - kaydırma yokken ~30 fps, her karede tek path ile çizim,
@@ -55,9 +57,18 @@
 	var LAND_CHANCE = 0.65;
 	var FRAME_MS = 1000 / 30;
 
+	// Zemin ve kardan adamlar
+	var GROUND_GAIN = 0.5;   // bir tanenin zemine kattığı yükseklik (yarıçap çarpanı)
+	var GROUND_SPREAD = 6;   // tanenin yayıldığı sütun sayısı (her yöne)
+	var GROUND_READY = 4;    // kardan adam için gereken ortalama kar (px)
+	var MAX_SNOWMEN = 3;
+	var BUILD_S = 14;        // bir kardan adamın tamamlanma süresi (saniye)
+	var SCARVES = ['#d64545', '#1abc9c', '#3f7fd1', '#e0912f'];
+
 	var canvas, ctx, raf = 0, running = false;
 	var W = 0, H = 0, dpr = 1;
 	var flakes = [], surfaces = [], visible = [];
+	var ground = null, snowmen = [];
 	var lastT = 0, lastScrollY = -1, measureQueued = false, ro = null;
 
 	function rand(a, b) { return a + Math.random() * (b - a); }
@@ -83,7 +94,146 @@
 		var n = Math.max(25, Math.min(110, Math.round(W * H / 14000)));
 		while (flakes.length < n) flakes.push(makeFlake(null, true));
 		flakes.length = n;
+		resetGround();
 		queueMeasure();
+	}
+
+	// Zemin, ekranın altına sabit bir yüzeydir. Yalnızca yükseklik değiştiyse
+	// (mobilde adres çubuğu gizlenince) mevcut kar ve kardan adamlar korunur.
+	function resetGround() {
+		var n = Math.ceil(W / COL) + 1;
+		if (ground && ground.width === W) return;
+		var max = W <= 768 ? 10 : 18, cap = new Float32Array(n);
+		for (var c = 0; c < n; c++) cap[c] = max * (0.75 + 0.15 * Math.sin(c * 0.11) + 0.1 * Math.sin(c * 0.37));
+		ground = { width: W, x: 0, w: n * COL, cols: new Float32Array(n), cap: cap };
+		// Genişlik değişince yeniden yerleştir, tamamlanma durumlarını koru.
+		var old = snowmen;
+		snowmen = placeSnowmen();
+		for (var i = 0; i < snowmen.length && i < old.length; i++) snowmen[i].built = old[i].built;
+	}
+
+	// Kardan adamlar okumayı engellemesin: içerik sütununun iki yanındaki boşluğa
+	// yerleşir. Dar ekranda boşluk olmadığından tek ve küçük bir tane çıkar.
+	function placeSnowmen() {
+		var vw = root.clientWidth, spots = [], gap = 76;
+		if (vw <= 768) {
+			spots.push(vw - 78);
+		} else {
+			var content = document.querySelector('.the-content').getBoundingClientRect();
+			var toggles = document.querySelector('.site-toggles').getBoundingClientRect();
+			var ranges = [[toggles.right + 40, content.left - 36], [content.right + 36, vw - 130]];
+			ranges.forEach(function (r) {
+				for (var x = r[0]; x <= r[1]; x += gap) spots.push(x + rand(0, Math.min(16, r[1] - x)));
+			});
+			spots.sort(function () { return Math.random() - 0.5; });
+		}
+		var hue = Math.floor(rand(0, SCARVES.length));
+		return spots.slice(0, MAX_SNOWMEN).map(function (x, i) {
+			return {
+				x: x, built: 0,
+				size: vw <= 768 ? 0.7 : rand(0.85, 1.15),
+				dir: Math.random() < 0.5 ? -1 : 1,
+				topHat: Math.random() < 0.6,
+				color: SCARVES[(hue + i) % SCARVES.length]
+			};
+		});
+	}
+
+	// Zeminde tane geniş bir alana yayılır; sivri tepecikler yerine yumuşak örtü oluşur.
+	function landOnGround(i, r) {
+		var g = ground.cols;
+		for (var k = Math.max(0, i - GROUND_SPREAD); k <= Math.min(g.length - 1, i + GROUND_SPREAD); k++) {
+			g[k] = Math.min(ground.cap[k], g[k] + r * GROUND_GAIN * (1 - Math.abs(k - i) / (GROUND_SPREAD + 1)));
+		}
+	}
+
+	// Zemin yeterince karla kaplanınca kardan adamları sırayla tamamlar.
+	function buildSnowmen(dt) {
+		for (var i = 0; i < snowmen.length; i++) {
+			if (snowmen[i].built >= 1) continue;
+			var sum = 0, g = ground.cols;
+			for (var c = 0; c < g.length; c++) sum += g[c];
+			if (sum / g.length >= GROUND_READY) snowmen[i].built = Math.min(1, snowmen[i].built + dt / BUILD_S);
+			return;
+		}
+	}
+
+	function ease(t) { t = Math.max(0, Math.min(1, t)); return t * (2 - t); }
+
+	function drawSnowman(m, dark) {
+		if (m.built <= 0) return;
+		var col = Math.max(0, Math.min(ground.cols.length - 1, Math.floor(m.x / COL)));
+		var r1 = 17 * ease(m.built / 0.35), r2 = 12.5 * ease((m.built - 0.3) / 0.3), r3 = 9 * ease((m.built - 0.55) / 0.25);
+		var y1 = -r1 * 0.85, y2 = y1 - r1 * 0.8 - r2 * 0.6, y3 = y2 - r2 * 0.75 - r3 * 0.65;
+
+		ctx.save();
+		// Kara hafifçe gömülür; zemin inceyken de ekranın altından taşmadan yere oturur.
+		ctx.translate(m.x, H - Math.max(ground.cols[col] - 3, 3.5 * m.size));
+		ctx.scale(m.size * m.dir, m.size);
+
+		ctx.fillStyle = dark ? '#e8eef5' : '#fff';
+		ctx.strokeStyle = 'rgba(110,140,170,0.6)';
+		ctx.lineWidth = 1;
+		[[y1, r1], [y2, r2], [y3, r3]].forEach(function (b) {
+			if (b[1] <= 0) return;
+			ctx.beginPath(); ctx.arc(0, b[0], b[1], 0, 6.283); ctx.fill(); ctx.stroke();
+		});
+
+		// Gövde bitince kollar, yüz, atkı ve şapka belirir.
+		var detail = ease((m.built - 0.8) / 0.2);
+		if (detail > 0) {
+			ctx.globalAlpha = detail;
+			ctx.lineCap = 'round';
+			ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 1.6;
+			ctx.beginPath();
+			ctx.moveTo(-r2 * 0.85, y2 - 1); ctx.lineTo(-r2 - 11, y2 - 9);
+			ctx.moveTo(-r2 - 7, y2 - 6.5); ctx.lineTo(-r2 - 8, y2 - 12);
+			ctx.moveTo(r2 * 0.85, y2 - 1); ctx.lineTo(r2 + 11, y2 - 5);
+			ctx.moveTo(r2 + 7, y2 - 3.5); ctx.lineTo(r2 + 11, y2);
+			ctx.stroke();
+
+			ctx.fillStyle = '#2b3038';
+			ctx.beginPath();
+			[[-1.5, y3 - 2, 1.2], [4.5, y3 - 2, 1.2], [2, y2 - 1, 1.2], [2, y2 + 5, 1.2]].forEach(function (d) {
+				ctx.moveTo(d[0] + d[2], d[1]); ctx.arc(d[0], d[1], d[2], 0, 6.283);
+			});
+			ctx.fill();
+
+			ctx.fillStyle = '#f08a24';
+			ctx.beginPath(); ctx.moveTo(1.5, y3); ctx.lineTo(12, y3 + 2); ctx.lineTo(1.5, y3 + 3.2); ctx.closePath(); ctx.fill();
+
+			var neck = y3 + r3 * 0.82;
+			ctx.strokeStyle = m.color; ctx.lineWidth = 4;
+			ctx.beginPath(); ctx.moveTo(-7, neck); ctx.quadraticCurveTo(0, neck + 3.5, 7, neck);
+			ctx.moveTo(-4, neck + 2); ctx.lineTo(-6, neck + 11); ctx.stroke();
+
+			var hatY = y3 - r3 * 0.7;
+			if (m.topHat) {
+				ctx.fillStyle = dark ? '#59636f' : '#2b3038';
+				ctx.fillRect(-9.5, hatY - 1, 19, 2.6);
+				ctx.fillRect(-6, hatY - 11, 12, 11);
+				ctx.fillStyle = m.color; ctx.fillRect(-6, hatY - 4, 12, 2.6);
+			} else {
+				ctx.fillStyle = m.color;
+				ctx.beginPath(); ctx.arc(0, hatY + 1, 7.6, Math.PI, 0); ctx.closePath(); ctx.fill();
+				ctx.beginPath(); ctx.arc(0, hatY - 7.5, 2.6, 0, 6.283); ctx.fill();
+			}
+		}
+		ctx.restore();
+	}
+
+	// Yığını geçerli path'e ekler.
+	function tracePile(s, top) {
+		ctx.moveTo(s.x, top);
+		for (var k = 0; k < s.cols.length; k++) ctx.lineTo(s.x + k * COL + COL / 2, top - s.cols[k]);
+		ctx.lineTo(s.x + s.w, top);
+		ctx.closePath();
+	}
+
+	function paintPiles(dark) {
+		ctx.fillStyle = dark ? '#e8eef5' : '#fff';
+		ctx.fill();
+		if (!dark) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110,140,170,0.45)'; ctx.stroke(); }
 	}
 
 	// Kutuları belge koordinatlarında ölçer; mevcut birikmeyi korur.
@@ -149,6 +299,8 @@
 		lastT = now;
 		if (scrolled) { updateVisible(sy); lastScrollY = sy; }
 
+		buildSnowmen(dt);
+
 		var wind = Math.sin(now / 7000) * 10;
 		ctx.clearRect(0, 0, W, H);
 
@@ -169,7 +321,11 @@
 					if (prevY + f.r <= lineY && f.y + f.r >= lineY && land(s, f.x, f.r)) { makeFlake(f, false); break; }
 				}
 			}
-			if (f.y - f.r > H) makeFlake(f, false);
+			var gc = Math.floor(f.x / COL), floorY = H - (ground.cols[gc] || 0);
+			if (f.y + f.r >= floorY) {
+				landOnGround(gc, f.r);
+				makeFlake(f, false);
+			}
 			if (f.x < -10) f.x += W + 20; else if (f.x > W + 10) f.x -= W + 20;
 
 			ctx.moveTo(f.x + f.r, f.y);
@@ -180,21 +336,15 @@
 		if (!dark) { ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(110,140,170,0.55)'; ctx.stroke(); }
 
 		// Birikmiş kar
+		if (visible.length) {
+			ctx.beginPath();
+			for (var p = 0; p < visible.length; p++) tracePile(visible[p], visible[p].top - sy);
+			paintPiles(dark);
+		}
+		for (var q = 0; q < snowmen.length; q++) drawSnowman(snowmen[q], dark);
 		ctx.beginPath();
-		var any = false;
-		for (var p = 0; p < visible.length; p++) {
-			var sf = visible[p], top = sf.top - sy, cl = sf.cols;
-			ctx.moveTo(sf.x, top);
-			for (var k = 0; k < cl.length; k++) ctx.lineTo(sf.x + k * COL + COL / 2, top - cl[k]);
-			ctx.lineTo(sf.x + sf.w, top);
-			ctx.closePath();
-			any = true;
-		}
-		if (any) {
-			ctx.fillStyle = dark ? '#e8eef5' : '#fff';
-			ctx.fill();
-			if (!dark) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110,140,170,0.45)'; ctx.stroke(); }
-		}
+		tracePile(ground, H);
+		paintPiles(dark);
 	}
 
 	function onResize() { if (running) resize(); }
@@ -222,6 +372,7 @@
 		canvas.parentNode.removeChild(canvas);
 		canvas = ctx = null;
 		flakes = []; surfaces = []; visible = [];
+		ground = null; snowmen = [];
 	}
 
 	function setSnow(on) {
